@@ -30,6 +30,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -40,12 +41,13 @@ import java.util.stream.Collectors;
 @SuppressWarnings("deprecation")
 public class UncraftingTableHelpers {
     public static <T extends AbstractUncraftingTableBE> boolean validateInput(ItemStack inputStack, @Nullable ServerPlayer player, T blockEntity){
+        boolean enchantedItemsAllowed = UncraftEverythingConfig.CONFIG.allowEnchantedItems() || getExtraEnchantments(blockEntity.getLevel(), inputStack).isEmpty();
         if (inputStack.isEmpty()
                 || UncraftEverythingConfig.CONFIG.isItemLocked(player, inputStack).getLeft()
                 || (inputStack.getDamageValue() > 0 && !UncraftEverythingConfig.CONFIG.allowDamaged())
                 || UncraftEverythingConfig.CONFIG.isItemBlacklisted(inputStack)
                 || UncraftEverythingConfig.CONFIG.isItemWhitelisted(inputStack)
-                || (!UncraftEverythingConfig.CONFIG.isEnchantedItemsAllowed(inputStack) && !inputStack.has(DataComponents.TRIM))
+                || (!enchantedItemsAllowed && !inputStack.has(DataComponents.TRIM))
                 || (inputStack.getItem() == Items.SHULKER_BOX && inputStack.get(DataComponents.CONTAINER) != ItemContainerContents.EMPTY)
                 || (inputStack.getItem() == Items.ENCHANTED_BOOK)
         ) {
@@ -61,7 +63,7 @@ public class UncraftingTableHelpers {
                 blockEntity.status = Status.RESTRICTED_BY_CONFIG;
             }
 
-            if (!UncraftEverythingConfig.CONFIG.isEnchantedItemsAllowed(inputStack) && !inputStack.has(DataComponents.TRIM)){
+            if (!enchantedItemsAllowed && !inputStack.has(DataComponents.TRIM)){
                 blockEntity.status = Status.ENCHANTED_ITEM;
             }
 
@@ -164,6 +166,14 @@ public class UncraftingTableHelpers {
     }
 
     public static <T extends AbstractUncraftingTableBE> boolean validateRecipe(ItemStack result, ItemStack inputStack, T blockEntity){
+        ItemEnchantments recipeEnchantments = result.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        if (!recipeEnchantments.isEmpty() && result.is(inputStack.getItem()) && subtractEnchantments(inputStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY), recipeEnchantments).isEmpty()){
+            ItemStack strippedResult = result.copy();
+            strippedResult.remove(DataComponents.ENCHANTMENTS);
+            ItemStack strippedInput = inputStack.copy();
+            strippedInput.remove(DataComponents.ENCHANTMENTS);
+            return validateRecipe(strippedResult, strippedInput, blockEntity);
+        }
         if (result.getItem() == inputStack.getItem() && inputStack.getCount() < result.getCount()){
             blockEntity.status = Status.NOT_ENOUGH_INPUT_ITEM;
         }
@@ -177,6 +187,39 @@ public class UncraftingTableHelpers {
             return true;
         }
         return ItemStack.isSameItemSameComponents(result, inputStack) && inputStack.getCount() >= result.getCount();
+    }
+
+    public static ItemEnchantments subtractEnchantments(ItemEnchantments enchantments, ItemEnchantments base){
+        if (enchantments.isEmpty() || base.isEmpty()) return enchantments;
+        ItemEnchantments.Mutable extra = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        for (var entry : enchantments.entrySet()){
+            if (base.getLevel(entry.getKey()) != entry.getIntValue()){
+                extra.set(entry.getKey(), entry.getIntValue());
+            }
+        }
+        return extra.toImmutable();
+    }
+
+    public static ItemEnchantments getRecipeEnchantments(@Nullable Level level, ItemStack stack){
+        if (!(level instanceof ServerLevel serverLevel) || stack.isEmpty()) return ItemEnchantments.EMPTY;
+        for (RecipeHolder<?> recipeHolder : serverLevel.recipeAccess().getRecipes()){
+            ItemStack result = switch (recipeHolder.value()){
+                case ShapedRecipe shapedRecipe -> shapedRecipe.result.create();
+                case ShapelessRecipe shapelessRecipe -> shapelessRecipe.result.create();
+                default -> ItemStack.EMPTY;
+            };
+            if (result.is(stack.getItem())){
+                ItemEnchantments enchantments = result.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+                if (!enchantments.isEmpty()) return enchantments;
+            }
+        }
+        return ItemEnchantments.EMPTY;
+    }
+
+    public static ItemEnchantments getExtraEnchantments(@Nullable Level level, ItemStack stack){
+        ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        if (enchantments.isEmpty()) return enchantments;
+        return subtractEnchantments(enchantments, getRecipeEnchantments(level, stack));
     }
 
     public static boolean validateSmithingRecipe(SmithingTransformRecipe smithingTransformRecipe, ItemStack inputStack){
@@ -207,17 +250,20 @@ public class UncraftingTableHelpers {
             outputs.add(outputStack);
         }
 
-        if (inputStack.isEnchanted() && recipes.isEmpty() && UncraftEverythingConfig.CONFIG.outputEnchantedBook()){
+        if (inputStack.isEnchanted() && recipes.isEmpty() && UncraftEverythingConfig.CONFIG.outputEnchantedBook() && !getExtraEnchantments(blockEntity.getLevel(), inputStack).isEmpty()){
             UncraftingTableRecipe outputStack = new UncraftingTableRecipe(new ItemStack(inputStack.getItem().builtInRegistryHolder(), 1, inputStack.getComponentsPatch()));
-            ItemEnchantments enchantments = inputStack.get(DataComponents.ENCHANTMENTS);
+            ItemEnchantments enchantments = inputStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+            ItemEnchantments extraEnchantments = getExtraEnchantments(blockEntity.getLevel(), inputStack);
             ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-            book.set(DataComponents.STORED_ENCHANTMENTS, enchantments);
+            book.set(DataComponents.STORED_ENCHANTMENTS, extraEnchantments);
             ItemStack output = sophisticated
                     ? inputStack.copyWithCount(1) : new ItemStack(inputStack.getItem(), 1);
             if (sophisticated){
                 output.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
             }
             output.setDamageValue(inputStack.getDamageValue());
+            ItemEnchantments keptEnchantments = subtractEnchantments(enchantments, extraEnchantments);
+            if (!keptEnchantments.isEmpty()) output.set(DataComponents.ENCHANTMENTS, keptEnchantments);
 
             outputStack.addOutput(output);
             outputStack.addOutput(book);
