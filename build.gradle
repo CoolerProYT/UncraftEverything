@@ -15,6 +15,7 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    maven { url = 'https://maven.coolerpromc.com/releases/' }
     mavenLocal()
     maven { url = 'https://maven.minecraftforge.net/' }
     maven { // TOP
@@ -78,6 +79,7 @@ accessTransformers {
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
+    localRuntime("com.coolerpromc.mctest:mctest-neoforge-1.21.1:1.21.1.1") { transitive = false }
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     implementation "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 

@@ -1,1 +1,1 @@
-- Fixed `showJeiUncraftingCategory` only hiding the JEI Uncrafting Category while its recipes were still registered on load. Disabling it now skips recipe registration entirely, which removes the load time in large modpacks
+- Fixed items whose crafting recipe already gives them enchantments (e.g. Twilight Forest Steeleaf and Ironwood gear) showing "No Recipe Found". When outputting enchanted books, only enchantments that did not come from the recipe are moved into the book
