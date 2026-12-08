@@ -1,0 +1,1 @@
+- Fixed items whose crafting recipe already gives them enchantments being blocked as enchanted items. When outputting enchanted books, only enchantments that did not come from the recipe are moved into the book
