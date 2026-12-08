@@ -13,6 +13,7 @@ dependencies {
 
     compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+    localRuntime("com.coolerpromc.mctest:mctest-fabric-${minecraft_version}:26.1.2.2") { transitive = false }
 
     implementation "dev.ftb.mods:ftb-library-fabric:26.1.2.6"
     implementation "dev.ftb.mods:ftb-teams-fabric:26.1.2.4"
