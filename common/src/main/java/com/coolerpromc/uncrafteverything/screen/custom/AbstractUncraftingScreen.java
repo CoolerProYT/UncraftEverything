@@ -13,17 +13,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,6 +52,7 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
     protected int recipeSize = 0;
 
     private boolean isInfoHovered = false;
+    private List<SlotWidget> slotWidgets;
 
     public AbstractUncraftingScreen(T menu, Inventory playerInventory, Component title, int imageWidth, int imageHeight) {
         super(menu, playerInventory, title, imageWidth, imageHeight);
@@ -77,9 +80,26 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
     protected abstract void renderExpRequired(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY);
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    protected void updateSlotWidgets() {
+        if (this.slotWidgets == null) {
+            this.slotWidgets = new ArrayList<>();
+            for (Slot slot : this.menu.slots) {
+                SlotWidget.TooltipProvider tooltipProvider = slot.getSection() == Slot.Section.INPUT ? new InputSlotTooltipProvider() : SlotWidget.defaultTooltip(this.minecraft);
+                this.slotWidgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, tooltipProvider));
+            }
+        }
+        else {
+            this.slotWidgets.forEach(slotWidget -> slotWidget.updateX(this.leftPos));
+        }
+        this.setSlotWidgets(this.slotWidgets);
+    }
 
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int buttonSize = 8;
         int x = this.leftPos + this.imageWidth - 5 - buttonSize;
         int y = this.topPos + 5;
@@ -95,11 +115,11 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
         graphics.pose().translate((x + buttonSize / 2f) * 2, ((y + buttonSize / 2f) - this.font.lineHeight / (2f * 2f)) * 2f);
         graphics.centeredText(this.font, Component.literal("?"), 0, 0, 0xFFFFFFFF);
         graphics.pose().popMatrix();
+
+        this.renderInfoTooltip(graphics, mouseX, mouseY);
     }
 
-    @Override
-    protected void extractTooltip(@NotNull GuiGraphicsExtractor guiGraphics, int x, int y) {
-        Status status = Status.byIndex(this.menu.getStatus());
+    protected void renderInfoTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (isInfoHovered){
             List<FormattedCharSequence> tooltips = new ArrayList<>();
             int maxWidth = Math.max(this.minecraft.getWindow().getGuiScaledWidth() - x, x - 30);
@@ -122,16 +142,18 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
             }
 
             guiGraphics.setTooltipForNextFrame(this.font, tooltips, DefaultTooltipPositioner.INSTANCE, x, y, false);
+        }
+    }
 
-        }
-        if (this.hoveredSlot != null && status != Status.BLANK && this.hoveredSlot.getContainerSlot() == 0){
-            ItemStack itemStack = this.hoveredSlot.getItem();
-            List<Component> tooltip = new ArrayList<>(this.getTooltipFromContainerItem(itemStack));
-            tooltip.add(Component.translatable(status.getTranslationKey()).withColor(status.getOverlay()));
-            guiGraphics.setTooltipForNextFrame(this.font, tooltip, itemStack.getTooltipImage(), x, y, itemStack.get(DataComponents.TOOLTIP_STYLE));
-        }
-        else{
-            super.extractTooltip(guiGraphics, x, y);
+    private class InputSlotTooltipProvider implements SlotWidget.TooltipProvider {
+        @Override
+        public Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+            List<Component> tooltip = new ArrayList<>(getTooltipFromItem(minecraft, contents));
+            Status status = Status.byIndex(menu.getStatus());
+            if (status != Status.BLANK){
+                tooltip.add(Component.translatable(status.getTranslationKey()).withColor(status.getOverlay()));
+            }
+            return Tooltip.createForItem(tooltip, contents);
         }
     }
 
@@ -143,7 +165,7 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
         }
     }
 
-    protected void renderRecipeSelection(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick){
+    protected void renderRecipeSelection(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY){
         int maxPageCount = (int) Math.ceil((double) recipeSize / MAX_PAGE_SIZE);
         int pageToDisplay = recipes.isEmpty() ? 0 : page + 1;
 
@@ -151,20 +173,20 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
             page = 0;
         }
 
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, RECIPE_PANEL_TEXTURE, this.leftPos - 152, this.topPos, 0, 0, 152, 184, 152, 184);
+        pGuiGraphics.blit(GuiPipeline.TEXTURED, RECIPE_PANEL_TEXTURE, this.leftPos - 152, this.topPos, 0, 0, 152, 184, 152, 184);
         this.drawCenteredWordWrapWithoutShadow(pGuiGraphics, font, Component.translatable("screen.uncrafteverything.uncraft_recipe_selection"), this.leftPos - 75, this.topPos + 7, 0xFF404040);
         this.drawCenteredWordWrapWithoutShadow(pGuiGraphics, font, Component.translatable("screen.uncrafteverything.page",pageToDisplay, maxPageCount), this.leftPos - 75, this.topPos + imageHeight - 18, 0xFF404040);
 
 
-        this.renderNavigationButton(pGuiGraphics, pMouseX, pMouseY, pPartialTick, maxPageCount);
-        this.renderRecipeButton(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.renderNavigationButton(pGuiGraphics, maxPageCount);
+        this.renderRecipeButton(pGuiGraphics, pMouseX, pMouseY);
 
         if (selectedRecipe >= recipes.size()) {
             selectedRecipe = 0;
         }
     }
 
-    protected void renderNavigationButton(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick, int maxPageCount){
+    protected void renderNavigationButton(GuiGraphicsExtractor pGuiGraphics, int maxPageCount){
         Button prevButton = Button.builder(Component.translatable("screen.uncrafteverything.prev_button"), button -> {
             if (this.page > 0) {
                 this.page--;
@@ -174,7 +196,7 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
             }
             Services.NETWORK.sendToServer(new ServerBoundUncraftingPageChangePayload(page, this.menu.blockEntity.getBlockPos()));
         }).pos(this.leftPos - 152 + 5, this.topPos + imageHeight - 23).size(16, 16).build();
-        this.addRenderableWidget(prevButton).extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.addRenderableWidget(prevButton).extractRenderState(pGuiGraphics);
 
         Button nextButton = Button.builder(Component.translatable("screen.uncrafteverything.next_button"), button -> {
             if (this.page < maxPageCount - 1) {
@@ -185,7 +207,7 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
             }
             Services.NETWORK.sendToServer(new ServerBoundUncraftingPageChangePayload(page, this.menu.blockEntity.getBlockPos()));
         }).pos(this.leftPos - 21, this.topPos + imageHeight - 23).size(16, 16).build();
-        this.addRenderableWidget(nextButton).extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.addRenderableWidget(nextButton).extractRenderState(pGuiGraphics);
     }
 
     protected void chooseRecipe(RecipeSelectionButton button, int index){
@@ -193,7 +215,7 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
         Services.NETWORK.sendToServer(new ServerBoundUncraftingRecipeSelectionPayload(this.menu.blockEntity.getBlockPos(), this.recipes.get(selectedRecipe)));
     }
 
-    protected void renderRecipeButton(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick){
+    protected void renderRecipeButton(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY){
         int visibleCount = 0;
         for (int j = 0; j < recipes.size() && visibleCount < MAX_PAGE_SIZE; j++) {
             UncraftingTableRecipe recipe = recipes.get(j);
@@ -207,7 +229,7 @@ public abstract class AbstractUncraftingScreen<B extends AbstractUncraftingTable
             if (selectedRecipe == j) {
                 button.setFocused(true);
             }
-            this.addWidget(button).extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            this.addWidget(button).extractRenderState(pGuiGraphics);
 
             int i = 0;
             Map<Item, Integer> inputs = new HashMap<>();

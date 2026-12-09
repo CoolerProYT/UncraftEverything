@@ -16,7 +16,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -294,7 +293,7 @@ public class AutoUncraftingTableBlockEntity extends AbstractUncraftingTableBE im
         }
 
         if (process) {
-            this.totalExperience = Mth.clamp(this.totalExperience + xpPoints, 0, Integer.MAX_VALUE);
+            this.totalExperience = Math.clamp(this.totalExperience + xpPoints, 0, Integer.MAX_VALUE);
             this.experienceLevel = getLevelFromTotalXp();
             int baseXp = getTotalXpForLevel();
             int nextRequired = getXpNeededForNextLevel();
@@ -310,7 +309,7 @@ public class AutoUncraftingTableBlockEntity extends AbstractUncraftingTableBE im
     }
 
     public void removeExperiencePoints(int xpPoints) {
-        this.totalExperience = Mth.clamp(this.totalExperience + xpPoints, 0, Integer.MAX_VALUE);
+        this.totalExperience = Math.clamp(this.totalExperience + xpPoints, 0, Integer.MAX_VALUE);
         this.experienceLevel = getLevelFromTotalXp();
         int baseXp = getTotalXpForLevel();
         int nextRequired = getXpNeededForNextLevel();

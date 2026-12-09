@@ -21,10 +21,10 @@ public class UncraftingTableMenu extends AbstractUncraftingMenu<UncraftingTableB
     public UncraftingTableMenu(int syncId, Inventory playerInventory, BlockEntity blockEntity, ContainerData data) {
         super(UEMenuTypes.UNCRAFTING_TABLE_MENU.get(), syncId, (UncraftingTableBlockEntity) blockEntity, playerInventory.player.level(), playerInventory.player, data);
 
-        this.addSlot(new Slot(this.blockEntity.getSlots(), this.blockEntity.getInputSlots()[0], 26, 35));
+        this.addSlot(new Slot(this.blockEntity.getSlots(), this.blockEntity.getInputSlots()[0], 26, 35, Slot.Section.INPUT));
 
         for (int i = 0; i < this.blockEntity.getOutputSlots().length; i++) {
-            this.addSlot(new Slot(this.blockEntity.getSlots(), this.blockEntity.getOutputSlots()[i], 98 + 18 * (i % 3), 17 + (i / 3) * 18){
+            this.addSlot(new Slot(this.blockEntity.getSlots(), this.blockEntity.getOutputSlots()[i], 98 + 18 * (i % 3), 17 + (i / 3) * 18, Slot.Section.RESULT){
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;

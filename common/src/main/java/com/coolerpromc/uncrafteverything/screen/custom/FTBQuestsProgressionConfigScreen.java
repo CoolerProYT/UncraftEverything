@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -136,15 +136,15 @@ public class FTBQuestsProgressionConfigScreen extends AbstractScrollableScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         renderSeparator(graphics);
         renderScrollbar(graphics, 90);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.centeredText(font, title, width / 2, (23 - this.font.lineHeight) / 2, 0xFFFFFFFF);
 
         guiGraphics.enableScissor(0, ENTRIES_START_Y - 5, width, this.height - 65);
@@ -159,17 +159,17 @@ public class FTBQuestsProgressionConfigScreen extends AbstractScrollableScreen {
         guiGraphics.text(font, del, (width / 2 - 170 + 320) + (20 - font.width(del)) / 2, (int) (ENTRIES_START_Y - scrollAmount), 0xFFFFFFFF, false);
 
         for (EditBox editBox : scrollableEditBoxes) {
-            editBox.extractRenderState(guiGraphics, mouseX, mouseY, a);
+            editBox.extractRenderState(guiGraphics);
         }
         for (Button button : scrollableButtons) {
-            button.extractRenderState(guiGraphics, mouseX, mouseY, a);
+            button.extractRenderState(guiGraphics);
         }
 
         guiGraphics.disableScissor();
 
         this.children().forEach(renderable -> {
             if (renderable instanceof Button buttonWidget && !scrollableButtons.contains(renderable)) {
-                buttonWidget.extractRenderState(guiGraphics, mouseX, mouseY, a);
+                buttonWidget.extractRenderState(guiGraphics);
             }
         });
     }
@@ -206,8 +206,8 @@ public class FTBQuestsProgressionConfigScreen extends AbstractScrollableScreen {
     protected void renderSeparator(GuiGraphicsExtractor guiGraphics){
         Identifier header = Screen.HEADER_SEPARATOR;
         Identifier footer = Screen.FOOTER_SEPARATOR;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, header, 0, 25 - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, footer, 0, this.height - 65, 0.0F, 0.0F, this.width, 2, 32, 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, header, 0, 25 - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, footer, 0, this.height - 65, 0.0F, 0.0F, this.width, 2, 32, 2);
     }
 
     private class Entry {

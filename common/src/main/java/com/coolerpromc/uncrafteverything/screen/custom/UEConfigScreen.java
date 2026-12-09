@@ -13,7 +13,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -192,21 +192,23 @@ public class UEConfigScreen extends AbstractScrollableScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         renderSeparator(graphics);
         renderScrollbar(graphics, 70);
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics) {
+        int pMouseX = pGuiGraphics.mouseX();
+        int pMouseY = pGuiGraphics.mouseY();
         // Enable scissor test to clip content outside the scrollable area
         int scissorTop = 25;
         int scissorBottom = this.height - 45;
         pGuiGraphics.enableScissor(0, scissorTop, this.width, scissorBottom);
 
-        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(pGuiGraphics);
 
         // Render labels with scroll offset
         int x = 10;
@@ -286,7 +288,7 @@ public class UEConfigScreen extends AbstractScrollableScreen {
 
         pGuiGraphics.centeredText(this.font, Component.translatable("screen.uncrafteverything.uncraft_everything_config"), this.width / 2, (23 - this.font.lineHeight) / 2, 0xFFFFFFFF);
 
-        saveButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        saveButton.extractRenderState(pGuiGraphics);
 
         renderButtonTooltip(pGuiGraphics, pMouseX, pMouseY);
     }
@@ -347,10 +349,7 @@ public class UEConfigScreen extends AbstractScrollableScreen {
     }
 
     protected void renderSeparator(GuiGraphicsExtractor guiGraphics){
-        Identifier header = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
-        Identifier footer = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, header, 0, 25 - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, footer, 0, this.height - 45, 0.0F, 0.0F, this.width, 2, 32, 2);
+        extractListSeparators(guiGraphics, 0, 25, this.height - 45, this.width, 2, this.minecraft.level != null);
     }
 
     private String getLabel(String label, boolean enabled) {

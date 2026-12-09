@@ -64,9 +64,9 @@ configurations {
 }
 
 dependencies {
-    localRuntime("com.coolerpromc.mctest:mctest-neoforge-${minecraft_version}:26.3.0.4") { transitive = false }
+    localRuntime("com.coolerpromc.mctest:mctest-neoforge-${minecraft_version}:26.4.0.1") { transitive = false }
     compileOnly("mezz.jei:jei-${dependencies_mc_version}-neoforge-api:${jei_version}")
-    runtimeOnly("mezz.jei:jei-${dependencies_mc_version}-neoforge:${jei_version}")
+//    runtimeOnly("mezz.jei:jei-${dependencies_mc_version}-neoforge:${jei_version}")
 
     compileOnly "dev.ftb.mods:ftb-library-neoforge:26.1.2.6"
     compileOnly "dev.ftb.mods:ftb-teams-neoforge:26.1.2.4"
@@ -76,8 +76,8 @@ dependencies {
 
     compileOnly "curse.maven:travelers-backpack-321117:8063214"
 
-    runtimeOnly "maven.modrinth:sophisticated-backpacks:5XF9M3Vp"
-    runtimeOnly "maven.modrinth:sophisticated-core:a53LDDLJ"
+//    runtimeOnly "maven.modrinth:sophisticated-backpacks:5XF9M3Vp"
+//    runtimeOnly "maven.modrinth:sophisticated-core:a53LDDLJ"
 }
 
 sourceSets.main.resources { srcDir rootProject.project(':common').file('src/generated/resources/').getAbsolutePath() }

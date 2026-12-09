@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -137,15 +137,15 @@ public class PerItemExpConfigScreen extends AbstractScrollableScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         renderSeparator(graphics);
         renderScrollbar(graphics, 90);
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
         guiGraphics.centeredText(font, title, width / 2, (23 - this.font.lineHeight) / 2, 0xFFFFFFFF);
 
         guiGraphics.enableScissor(0, ENTRIES_START_Y - 5, width, this.height - 65);
@@ -160,17 +160,17 @@ public class PerItemExpConfigScreen extends AbstractScrollableScreen {
         guiGraphics.text(font, del, (width / 2 - 115 + 210) + (20 - font.width(del)) / 2, (int) (ENTRIES_START_Y - scrollAmount), 0xFFFFFFFF, false);
 
         for (EditBox editBox : scrollableEditBoxes) {
-            editBox.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+            editBox.extractRenderState(guiGraphics);
         }
         for (Button button : scrollableButtons) {
-            button.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+            button.extractRenderState(guiGraphics);
         }
 
         guiGraphics.disableScissor();
 
         this.children().forEach(renderable -> {
             if (renderable instanceof Button buttonWidget && !scrollableButtons.contains(buttonWidget)) {
-                buttonWidget.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+                buttonWidget.extractRenderState(guiGraphics);
             }
         });
     }
@@ -205,10 +205,7 @@ public class PerItemExpConfigScreen extends AbstractScrollableScreen {
     }
 
     protected void renderSeparator(GuiGraphicsExtractor guiGraphics){
-        Identifier header = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
-        Identifier footer = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, header, 0, 25 - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, footer, 0, this.height - 65, 0.0F, 0.0F, this.width, 2, 32, 2);
+        extractListSeparators(guiGraphics, 0, 25, this.height - 65, this.width, 2, this.minecraft.level != null);
     }
 
     private class Entry {

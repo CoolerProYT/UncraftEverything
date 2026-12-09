@@ -14,7 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -48,6 +48,7 @@ public class AutoUncraftingTableScreen extends AbstractUncraftingScreen<AutoUncr
         super.init();
 
         this.leftPos = Math.max((width - imageWidth) / 2, (16 * 9) + SCROLLBAR_PADDING + SCROLLBAR_WIDTH);
+        this.updateScreenPositions();
 
         amountWidget = new AmountWidget(this.font, this.width / 2 - 31, this.topPos + 76, 30, 14, Component.empty(), this.menu.getAmountToAdd());
         this.addRenderableWidget(amountWidget);
@@ -70,20 +71,20 @@ public class AutoUncraftingTableScreen extends AbstractUncraftingScreen<AutoUncr
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        this.renderExpStored(graphics, mouseX, mouseY);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        this.renderExpStored(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     private void renderExpStored(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY){
         int k = this.menu.blockEntity.getXpNeededForNextLevel();
         if (k > 0) {
             int l = this.menu.getExpProgress();
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, this.leftPos + 25, this.topPos + 93, 125, 5);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, this.leftPos + 25, this.topPos + 93, 125, 5);
             if (l > 0) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 125, 5, 0, 0, this.leftPos + 25, this.topPos + 93, l, 5);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 125, 5, 0, 0, this.leftPos + 25, this.topPos + 93, l, 5);
             }
         }
 
@@ -111,16 +112,16 @@ public class AutoUncraftingTableScreen extends AbstractUncraftingScreen<AutoUncr
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics) {
         this.clearWidgets();
         this.init();
         this.page = this.getMenu().getPage();
         this.selectedRecipe = this.getMenu().getIndex();
-        this.renderRecipeSelection(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-        super.extractContents(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.renderRecipeSelection(pGuiGraphics, pGuiGraphics.mouseX(), pGuiGraphics.mouseY());
+        super.extractContents(pGuiGraphics);
         this.renderInputSlotOverlay(pGuiGraphics);
-        super.extractCarriedItem(pGuiGraphics, pMouseX, pMouseY);
-        this.extractTooltip(pGuiGraphics, pMouseX, pMouseY);
+        super.extractCarriedItem(pGuiGraphics);
+        this.renderButtonTooltip(pGuiGraphics, pGuiGraphics.mouseX(), pGuiGraphics.mouseY());
     }
 
     @Override
@@ -163,10 +164,7 @@ public class AutoUncraftingTableScreen extends AbstractUncraftingScreen<AutoUncr
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollDelta);
     }
 
-    @Override
-    protected void extractTooltip(@NotNull GuiGraphicsExtractor guiGraphics, int x, int y) {
-        super.extractTooltip(guiGraphics, x, y);
-
+    private void renderButtonTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
         int maxWidth = 220; // adjust if needed
 
         if (removeExp.isHovered()) {

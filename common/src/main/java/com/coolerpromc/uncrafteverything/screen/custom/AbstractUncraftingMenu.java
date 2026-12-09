@@ -56,14 +56,14 @@ public abstract class AbstractUncraftingMenu<T extends AbstractUncraftingTableBE
     protected void addPlayerInventory(Container playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 102 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 102 + i * 18, Slot.Section.INVENTORY));
             }
         }
     }
 
     protected void addPlayerHotbar(Container playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 160));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 160, Slot.Section.HOTBAR));
         }
     }
 

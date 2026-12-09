@@ -20,10 +20,10 @@ public class AutoUncraftingTableMenu extends AbstractUncraftingMenu<AutoUncrafti
     public AutoUncraftingTableMenu(int pContainerId, Inventory inventory, BlockEntity blockEntity){
         super(UEMenuTypes.AUTO_UNCRAFTING_TABLE_MENU.get(), pContainerId, (AutoUncraftingTableBlockEntity) blockEntity, inventory.player.level(), inventory.player, ((AutoUncraftingTableBlockEntity) blockEntity).getData());
 
-        this.addSlot(new Slot(this.blockEntity.getInputHandler(), 0, 26, 35));
+        this.addSlot(new Slot(this.blockEntity.getInputHandler(), 0, 26, 35, Slot.Section.INPUT));
 
         for (int i = 0; i < this.blockEntity.getOutputHandler().getContainerSize(); i ++){
-            this.addSlot(new Slot(this.blockEntity.getOutputHandler(), i, 98 + 18 * (i % 3), 17 + (i / 3) * 18){
+            this.addSlot(new Slot(this.blockEntity.getOutputHandler(), i, 98 + 18 * (i % 3), 17 + (i / 3) * 18, Slot.Section.RESULT){
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;

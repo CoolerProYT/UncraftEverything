@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -26,8 +26,8 @@ public abstract class AbstractScrollableScreen extends Screen {
         int j = this.scrollerHeight();
         int k = this.scrollBarY();
         if (getMaxScroll() > 0){
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_SPRITE, i, 25, 6, this.height - footerHeight);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, i, k, 6, j);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_BACKGROUND_SPRITE, i, 25, 6, this.height - footerHeight);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_SPRITE, i, k, 6, j);
         }
     }
 

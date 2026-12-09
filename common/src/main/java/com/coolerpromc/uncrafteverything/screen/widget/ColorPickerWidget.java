@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
@@ -60,7 +60,9 @@ public class ColorPickerWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         Minecraft minecraft = Minecraft.getInstance();
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
@@ -68,7 +70,7 @@ public class ColorPickerWidget extends AbstractWidget {
         this.isHoveredOrFocused = mouseX >= screenWidth / 2 + 10 && mouseX <= screenWidth / 2 + 10 + buttonWidth && mouseY >= this.getY() && mouseY <= this.getY() + BUTTON_HEIGHT && !isVisible && !hasOverlay;
 
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SPRITES.get(this.active, this.isHoveredOrFocused),
                 screenWidth / 2 + 10,
                 this.getY(),
@@ -93,7 +95,7 @@ public class ColorPickerWidget extends AbstractWidget {
         graphics.fillGradient(0, 0, screenWidth, screenHeight, -1072689136, -804253680);
 
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 Constants.id("color_picker_background"),
                 screenWidth / 2 - 130,
                 screenHeight / 2 - 100,
@@ -160,10 +162,10 @@ public class ColorPickerWidget extends AbstractWidget {
             graphics.requestCursor(this.active ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
         }
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, VANILLA_SPRITES.get(this.active, this.isSaveHoveredOrFocused), confirmX, btnY, scaledButtonWidth, BUTTON_HEIGHT, ARGB.white(this.alpha));
+        graphics.blitSprite(GuiPipeline.TEXTURED, VANILLA_SPRITES.get(this.active, this.isSaveHoveredOrFocused), confirmX, btnY, scaledButtonWidth, BUTTON_HEIGHT, ARGB.white(this.alpha));
         graphics.centeredText(Minecraft.getInstance().font, "Confirm", confirmX + (scaledButtonWidth / 2), btnY + BUTTON_HEIGHT / 2 - minecraft.font.lineHeight / 2, 0xFFFFFFFF);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, VANILLA_SPRITES.get(this.active, this.isCancelHoveredOrFocused), cancelX, btnY, scaledButtonWidth, BUTTON_HEIGHT, ARGB.white(this.alpha));
+        graphics.blitSprite(GuiPipeline.TEXTURED, VANILLA_SPRITES.get(this.active, this.isCancelHoveredOrFocused), cancelX, btnY, scaledButtonWidth, BUTTON_HEIGHT, ARGB.white(this.alpha));
         graphics.centeredText(Minecraft.getInstance().font, "Cancel", cancelX + (scaledButtonWidth / 2), btnY + BUTTON_HEIGHT / 2 - minecraft.font.lineHeight / 2, 0xFFFFFFFF);
     }
 
@@ -351,7 +353,7 @@ public class ColorPickerWidget extends AbstractWidget {
     }
 
     @Override
-    public boolean isHoveredOrFocused() {
+    public boolean isHighlighted() {
         return isHoveredOrFocused;
     }
 
@@ -359,7 +361,7 @@ public class ColorPickerWidget extends AbstractWidget {
         this.color = color;
     }
 
-    public boolean isVisible() {
+    public boolean isPickerVisible() {
         return isVisible;
     }
 

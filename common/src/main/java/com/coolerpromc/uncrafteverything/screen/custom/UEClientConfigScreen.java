@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -97,7 +97,7 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
 
         for (Map.Entry<ColorPickerWidget, Pair<Integer, Integer>> entry : widgets.entrySet()){
             entry.getKey().setHasOverlay(false);
-            if (entry.getKey().isVisible()){
+            if (entry.getKey().isPickerVisible()){
                 visible = new Pair<>(entry.getKey(), entry.getValue());
             }
             else{
@@ -120,15 +120,17 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         renderSeparator(graphics);
         renderScrollbar(graphics, 70);
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics) {
+        int pMouseX = pGuiGraphics.mouseX();
+        int pMouseY = pGuiGraphics.mouseY();
         int scissorTop = 25;
         int scissorBottom = this.height - 45;
         pGuiGraphics.enableScissor(0, scissorTop, this.width, scissorBottom);
@@ -173,13 +175,13 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
         Component progressionNotDefinedSlot = Component.translatable("screen.uncrafteverything.config.progression_not_defined");
         pGuiGraphics.textWithWordWrap(this.font, progressionNotDefinedSlot, x, (int) (labelY + (this.font.lineHeight / 2d) + 2), textWidth, 0xFFFFFFFF);
 
-        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(pGuiGraphics);
 
         pGuiGraphics.disableScissor();
 
         pGuiGraphics.centeredText(this.font, Component.translatable("screen.uncrafteverything.uncraft_everything_client_config"), this.width / 2, (23 - this.font.lineHeight) / 2, 0xFFFFFFFF);
-        cancelButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-        saveButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        cancelButton.extractRenderState(pGuiGraphics);
+        saveButton.extractRenderState(pGuiGraphics);
 
         renderButtonTooltip(pGuiGraphics, pMouseX, pMouseY);
     }
@@ -204,7 +206,7 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         boolean visible = false;
         for (ColorPickerWidget x : widgets.keySet()){
-            if (x.isVisible()){
+            if (x.isPickerVisible()){
                 visible = true;
                 break;
             }
@@ -225,7 +227,7 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
     @Override
     public boolean mouseDragged(MouseButtonEvent buttonEvent, double dragX, double dragY) {
         for (ColorPickerWidget x : widgets.keySet()){
-            if (x.isVisible()){
+            if (x.isPickerVisible()){
                 return x.mouseDragged(buttonEvent, dragX, dragY);
             }
         }
@@ -242,7 +244,7 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
         ColorPickerWidget visible = null;
 
         for (ColorPickerWidget x : widgets.keySet()){
-            if (x.isVisible()){
+            if (x.isPickerVisible()){
                 visible = x;
                 break;
             }
@@ -266,7 +268,7 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
         else{
             for (ColorPickerWidget x : widgets.keySet()){
                 boolean result = x.mouseClicked(buttonEvent, doubled);
-                if (x.isVisible()){
+                if (x.isPickerVisible()){
                     return result;
                 }
             }
@@ -310,10 +312,7 @@ public class UEClientConfigScreen extends AbstractScrollableScreen {
     }
 
     protected void renderSeparator(GuiGraphicsExtractor guiGraphics){
-        Identifier header = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
-        Identifier footer = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, header, 0, 25 - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, footer, 0, this.height - 45, 0.0F, 0.0F, this.width, 2, 32, 2);
+        extractListSeparators(guiGraphics, 0, 25, this.height - 45, this.width, 2, this.minecraft.level != null);
     }
 
     private void renderButtonTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY){
